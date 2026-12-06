@@ -33,7 +33,7 @@
       overflow-x: hidden;
     }
 
-    /* Cabeçalho Compacto Responsivo */
+    /* Cabeçalho */
     header {
       background: rgba(11, 15, 25, 0.95);
       backdrop-filter: blur(10px);
@@ -126,7 +126,7 @@
       padding: 16px 12px 100px;
     }
 
-    /* Área de Seleção Mobile-First */
+    /* Seletores Marca -> Modelo */
     .selector-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -168,13 +168,13 @@
 
     .field select {
       width: 100%;
-      min-height: 48px; /* Altura ideal para toque no celular */
+      min-height: 48px;
       padding: 10px 14px;
       background: var(--bg-dark);
       border: 1px solid #2a3954;
       border-radius: 12px;
       color: var(--white);
-      font-size: 16px; /* Evita zoom automático no iPhone ao tocar */
+      font-size: 16px;
       font-weight: 600;
       outline: none;
       cursor: pointer;
@@ -213,7 +213,7 @@
       white-space: nowrap;
     }
 
-    /* Grade Responsiva: 2 colunas no Celular, 4 no PC */
+    /* Grade Responsiva */
     .grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -221,9 +221,7 @@
     }
 
     @media (max-width: 900px) {
-      .grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
+      .grid { grid-template-columns: repeat(3, 1fr); }
     }
 
     @media (max-width: 600px) {
@@ -244,7 +242,7 @@
 
     .card-img-wrap {
       width: 100%;
-      aspect-ratio: 1 / 1; /* Quadrado perfeito estilo Instagram/Loja */
+      aspect-ratio: 1 / 1;
       background: #0b0f19;
       display: flex;
       align-items: center;
@@ -283,9 +281,16 @@
     .card-title {
       font-size: 13.5px;
       font-weight: 700;
-      margin: 4px 0 10px;
+      margin: 4px 0 8px;
       color: var(--white);
       line-height: 1.3;
+    }
+
+    .stock-pill {
+      font-size: 11px;
+      color: #4ade80;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
 
     .card-bottom {
@@ -322,7 +327,6 @@
       background: #006fd1;
     }
 
-    /* Estado Inicial */
     .empty-state {
       text-align: center;
       padding: 36px 16px;
@@ -341,7 +345,7 @@
       margin-bottom: 6px;
     }
 
-    /* Barra Flutuante Inferior no Celular quando tem item no carrinho */
+    /* Barra Flutuante do Carrinho */
     .floating-cart-bar {
       position: fixed;
       bottom: 14px;
@@ -367,7 +371,7 @@
       display: flex;
     }
 
-    /* Gaveta do Carrinho (Tela cheia no celular) */
+    /* Gaveta do Carrinho */
     .drawer-overlay {
       position: fixed;
       inset: 0;
@@ -465,6 +469,28 @@
       background: var(--surface);
     }
 
+    .client-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .client-inputs input {
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--bg-dark);
+      border: 1px solid #2a3954;
+      border-radius: 10px;
+      color: var(--white);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .client-inputs input:focus {
+      border-color: var(--blue-neon);
+    }
+
     .total-row {
       display: flex;
       justify-content: space-between;
@@ -496,7 +522,7 @@
     }
 
     .btn-whatsapp:disabled {
-      opacity: 0.4;
+      opacity: 0.45;
       cursor: not-allowed;
     }
   </style>
@@ -524,8 +550,8 @@
       <div class="selector-grid">
         <div class="field">
           <label for="selectMarca">1. Marca do celular</label>
-          <select id="selectMarca">
-            <option value="">Selecione a marca...</option>
+          <select id="selectMarca" disabled>
+            <option value="">Carregando marcas...</option>
           </select>
         </div>
         <div class="field">
@@ -544,19 +570,17 @@
 
     <div id="vitrine">
       <div class="empty-state">
-        <strong>Selecione a marca e o modelo acima</strong>
-        Veja todas as capas disponíveis para o seu celular e monte seu pedido.
+        <strong>Conectando ao catálogo da loja...</strong>
+        Aguarde um instante enquanto buscamos os modelos disponíveis.
       </div>
     </div>
   </main>
 
-  <!-- Barra fixa inferior no celular quando há itens no carrinho -->
   <div id="floatingBar" class="floating-cart-bar" onclick="abrirCarrinho()">
     <span id="floatingText">🛒 Ver Carrinho (0 itens)</span>
     <span id="floatingTotal">R$ 0,00 →</span>
   </div>
 
-  <!-- Gaveta do Carrinho -->
   <div id="drawerOverlay" class="drawer-overlay" onclick="fecharCarrinhoFora(event)">
     <div class="drawer">
       <div class="drawer-header">
@@ -565,33 +589,29 @@
       </div>
       <div id="cartItems" class="drawer-items"></div>
       <div class="drawer-footer">
+        <div class="client-inputs">
+          <input type="text" id="clienteNome" placeholder="Seu nome (ex: João Silva)" />
+          <input type="tel" id="clienteWhats" placeholder="Seu WhatsApp com DDD (opcional)" />
+        </div>
         <div class="total-row">
           <span>Total do pedido:</span>
           <strong id="cartTotal">R$ 0,00</strong>
         </div>
         <button id="btnFinalizarWhats" class="btn-whatsapp" onclick="enviarPedidoWhatsApp()" disabled>
-          📲 Enviar Pedido no WhatsApp
+          📲 Finalizar e Enviar no WhatsApp
         </button>
       </div>
     </div>
   </div>
 
   <script>
+    // =================================================================
+    // CONFIGURAÇÃO DA LOJA — FACEPHONE ACESSÓRIOS
+    // =================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxG_WFig-busUYlhsUfcVS7YejLrLfjiwj9ZOpBBJVzHFimNCggEVCH4BmXNDefxL3Iw/exec";
     const WHATSAPP_LOJA = "5521982174494";
 
-    const CATALOGO = [
-      { id: "FP-01", marca: "Apple", modelo: "iPhone 15 Pro", nome: "Capa Silicone Aveludada Azul Marinho", preco: 49.90, foto: "" },
-      { id: "FP-02", marca: "Apple", modelo: "iPhone 15 Pro", nome: "Capa Transparente MagSafe Anti-Impacto", preco: 59.90, foto: "" },
-      { id: "FP-03", marca: "Apple", modelo: "iPhone 15 Pro", nome: "Capa Fosca Translúcida Preta", preco: 45.00, foto: "" },
-      { id: "FP-04", marca: "Apple", modelo: "iPhone 14", nome: "Capa Silicone Lilás Pastel", preco: 44.90, foto: "" },
-      { id: "FP-05", marca: "Apple", modelo: "iPhone 14", nome: "Capa Reforçada Cantos Protegidos", preco: 39.90, foto: "" },
-      { id: "FP-06", marca: "Samsung", modelo: "Galaxy S24", nome: "Capa Silicone Preta Fosca", preco: 44.90, foto: "" },
-      { id: "FP-07", marca: "Samsung", modelo: "Galaxy S24", nome: "Capa Transparente Cristal", preco: 35.00, foto: "" },
-      { id: "FP-08", marca: "Samsung", modelo: "Galaxy A54", nome: "Capa Anti-Impacto Azul Escuro", preco: 39.90, foto: "" },
-      { id: "FP-09", marca: "Motorola", modelo: "Moto G84", nome: "Capa Carbono Preta Texturizada", preco: 39.90, foto: "" },
-      { id: "FP-10", marca: "Xiaomi", modelo: "Redmi Note 13", nome: "Capa Silicone Azul Cobalto", preco: 39.90, foto: "" }
-    ];
-
+    let CATALOGO = [];
     let carrinho = [];
 
     const selectMarca = document.getElementById("selectMarca");
@@ -599,8 +619,48 @@
     const vitrine = document.getElementById("vitrine");
     const resultsHeader = document.getElementById("resultsHeader");
 
+    // 1. Carrega os produtos direto da aba "Catalogo" do Google Sheets
+    async function carregarPlanilha() {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const json = await res.json();
+
+        if (json.status === "ok" && Array.isArray(json.produtos)) {
+          // Filtra apenas produtos com Estoque > 0
+          CATALOGO = json.produtos
+            .filter(p => Number(p.Estoque) > 0)
+            .map(p => ({
+              id: String(p.ID).trim(),
+              marca: String(p.Marca).trim(),
+              modelo: String(p.Modelo).trim(),
+              nome: [p.Tipo_Capa, p.Cor_Estampa].filter(Boolean).join(" • "),
+              preco: Number(p.Preco) || 0,
+              estoque: Number(p.Estoque) || 0,
+              foto: String(p.Foto_URL || "").trim()
+            }));
+
+          iniciarMarcas();
+          vitrine.innerHTML = `
+            <div class="empty-state">
+              <strong>Selecione a marca e o modelo acima</strong>
+              Veja todas as capas disponíveis em estoque para o seu celular.
+            </div>`;
+        } else {
+          throw new Error("Resposta inválida");
+        }
+      } catch (err) {
+        selectMarca.innerHTML = `<option value="">Erro ao carregar</option>`;
+        vitrine.innerHTML = `
+          <div class="empty-state">
+            <strong>Não foi possível carregar o estoque agora</strong>
+            Verifique se o Apps Script foi implantado com acesso para "Qualquer pessoa".
+          </div>`;
+      }
+    }
+
     function iniciarMarcas() {
       const marcas = [...new Set(CATALOGO.map(item => item.marca))].sort();
+      selectMarca.disabled = false;
       selectMarca.innerHTML = `<option value="">Selecione a marca...</option>` +
         marcas.map(m => `<option value="${m}">${m}</option>`).join("");
     }
@@ -615,7 +675,7 @@
         vitrine.innerHTML = `
           <div class="empty-state">
             <strong>Selecione a marca e o modelo acima</strong>
-            Veja todas as capas disponíveis para o seu celular e monte seu pedido.
+            Veja todas as capas disponíveis em estoque para o seu celular.
           </div>`;
         return;
       }
@@ -635,13 +695,15 @@
         </div>`;
     });
 
-    selectModelo.addEventListener("change", () => {
+    selectModelo.addEventListener("change", renderizarVitrineModelo);
+
+    function renderizarVitrineModelo() {
       const marca = selectMarca.value;
       const modelo = selectModelo.value;
       if (!modelo) return;
 
       const capasDoModelo = CATALOGO.filter(
-        item => item.marca === marca && item.modelo === modelo
+        item => item.marca === marca && item.modelo === modelo && item.estoque > 0
       );
 
       resultsHeader.style.display = "flex";
@@ -649,10 +711,19 @@
       document.getElementById("contagemCapas").innerText =
         `${capasDoModelo.length} ${capasDoModelo.length === 1 ? "capa" : "capas"}`;
 
+      if (!capasDoModelo.length) {
+        vitrine.innerHTML = `
+          <div class="empty-state">
+            <strong>Sem capas disponíveis no momento para ${modelo}</strong>
+            Tente outro modelo ou fale conosco no WhatsApp.
+          </div>`;
+        return;
+      }
+
       vitrine.innerHTML = `<div class="grid">` + capasDoModelo.map(capa => {
         const precoFmt = capa.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-        const imgHtml = capa.foto
-          ? `<img src="${capa.foto}" alt="${capa.nome}" />`
+        const imgHtml = capa.foto && capa.foto.startsWith("http")
+          ? `<img src="${capa.foto}" alt="${capa.nome}" loading="lazy" />`
           : `<div class="card-placeholder">📱<br>Foto da Capa<br><small>(${capa.id})</small></div>`;
 
         return `
@@ -661,6 +732,7 @@
             <div class="card-body">
               <span class="card-model-tag">${capa.modelo}</span>
               <div class="card-title">${capa.nome}</div>
+              <div class="stock-pill">● ${capa.estoque} un. disponíveis</div>
               <div class="card-bottom">
                 <span class="price">${precoFmt}</span>
                 <button class="btn-add" onclick="adicionarAoCarrinho('${capa.id}')">+ Adicionar</button>
@@ -669,13 +741,20 @@
           </div>
         `;
       }).join("") + `</div>`;
-    });
+    }
 
     function adicionarAoCarrinho(id) {
       const produto = CATALOGO.find(p => p.id === id);
       if (!produto) return;
 
       const existente = carrinho.find(item => item.id === id);
+      const qtdNoCarrinho = existente ? existente.qtd : 0;
+
+      if (qtdNoCarrinho >= produto.estoque) {
+        alert(`Temos apenas ${produto.estoque} unidade(s) desta capa em estoque.`);
+        return;
+      }
+
       if (existente) {
         existente.qtd += 1;
       } else {
@@ -689,7 +768,15 @@
       const index = carrinho.findIndex(item => item.id === id);
       if (index === -1) return;
 
-      carrinho[index].qtd += delta;
+      const produto = CATALOGO.find(p => p.id === id);
+      const novaQtd = carrinho[index].qtd + delta;
+
+      if (produto && novaQtd > produto.estoque) {
+        alert(`Estoque máximo atingido (${produto.estoque} un.).`);
+        return;
+      }
+
+      carrinho[index].qtd = novaQtd;
       if (carrinho[index].qtd <= 0) {
         carrinho.splice(index, 1);
       }
@@ -755,29 +842,70 @@
       if (e.target.id === "drawerOverlay") fecharCarrinho();
     }
 
-    function enviarPedidoWhatsApp() {
+    async function enviarPedidoWhatsApp() {
       if (!carrinho.length) return;
 
-      const linhas = carrinho.map(item => {
-        const sub = (item.preco * item.qtd).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-        return `• ${item.qtd}x *${item.nome}* (${item.marca} ${item.modelo}) — ${sub}`;
-      }).join("\n");
+      const nomeCliente = document.getElementById("clienteNome").value.trim();
+      const whatsappCliente = document.getElementById("clienteWhats").value.trim();
 
-      const totalValor = carrinho.reduce((acc, item) => acc + (item.preco * item.qtd), 0)
-        .toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      if (!nomeCliente) {
+        alert("Por favor, digite seu nome para identificarmos seu pedido.");
+        document.getElementById("clienteNome").focus();
+        return;
+      }
 
-      const mensagem = encodeURIComponent(
-        `Olá, *FacePhone Acessórios*! 📱💙\n` +
-        `Montei meu pedido no catálogo:\n\n` +
-        `${linhas}\n\n` +
-        `*Total:* ${totalValor}\n\n` +
-        `Pode confirmar a disponibilidade pra mim?`
-      );
+      const btn = document.getElementById("btnFinalizarWhats");
+      btn.disabled = true;
+      btn.innerText = "Reservando estoque...";
 
-      window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${mensagem}`, "_blank");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            nomeCliente: nomeCliente,
+            whatsappCliente: whatsappCliente,
+            itens: carrinho.map(item => ({ id: item.id, qtd: item.qtd }))
+          })
+        });
+
+        const json = await res.json();
+
+        if (json.status === "ok") {
+          const linhas = carrinho.map(item => {
+            const sub = (item.preco * item.qtd).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+            return `• ${item.qtd}x *${item.nome}* (${item.marca} ${item.modelo} - Cód: ${item.id}) — ${sub}`;
+          }).join("\n");
+
+          const totalValor = carrinho.reduce((acc, item) => acc + (item.preco * item.qtd), 0)
+            .toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+          const mensagem = encodeURIComponent(
+            `Olá, *FacePhone Acessórios*! 📱💙\n` +
+            `Sou *${nomeCliente}* e reservei pelo catálogo:\n\n` +
+            `${linhas}\n\n` +
+            `*Total:* ${totalValor}\n\n` +
+            `Como faço o pagamento?`
+          );
+
+          carrinho = [];
+          atualizarCarrinhoUI();
+          fecharCarrinho();
+          await carregarPlanilha();
+
+          window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${mensagem}`, "_blank");
+        } else {
+          alert(json.mensagem || "Não foi possível reservar os itens. Atualizando estoque...");
+          await carregarPlanilha();
+        }
+      } catch (err) {
+        alert("Erro de conexão ao registrar pedido. Tente novamente.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "📲 Finalizar e Enviar no WhatsApp";
+      }
     }
 
-    iniciarMarcas();
+    carregarPlanilha();
     atualizarCarrinhoUI();
   </script>
 </body>
