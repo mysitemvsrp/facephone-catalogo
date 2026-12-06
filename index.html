@@ -281,16 +281,9 @@
     .card-title {
       font-size: 13.5px;
       font-weight: 700;
-      margin: 4px 0 8px;
+      margin: 4px 0 10px;
       color: var(--white);
       line-height: 1.3;
-    }
-
-    .stock-pill {
-      font-size: 11px;
-      color: #4ade80;
-      margin-bottom: 8px;
-      font-weight: 600;
     }
 
     .card-bottom {
@@ -626,7 +619,7 @@
         const json = await res.json();
 
         if (json.status === "ok" && Array.isArray(json.produtos)) {
-          // Filtra apenas produtos com Estoque > 0
+          // Filtra internamente apenas produtos com Estoque > 0
           CATALOGO = json.produtos
             .filter(p => Number(p.Estoque) > 0)
             .map(p => ({
@@ -643,7 +636,7 @@
           vitrine.innerHTML = `
             <div class="empty-state">
               <strong>Selecione a marca e o modelo acima</strong>
-              Veja todas as capas disponíveis em estoque para o seu celular.
+              Veja todas as capas disponíveis para o seu celular.
             </div>`;
         } else {
           throw new Error("Resposta inválida");
@@ -652,7 +645,7 @@
         selectMarca.innerHTML = `<option value="">Erro ao carregar</option>`;
         vitrine.innerHTML = `
           <div class="empty-state">
-            <strong>Não foi possível carregar o estoque agora</strong>
+            <strong>Não foi possível carregar o catálogo agora</strong>
             Verifique se o Apps Script foi implantado com acesso para "Qualquer pessoa".
           </div>`;
       }
@@ -675,7 +668,7 @@
         vitrine.innerHTML = `
           <div class="empty-state">
             <strong>Selecione a marca e o modelo acima</strong>
-            Veja todas as capas disponíveis em estoque para o seu celular.
+            Veja todas as capas disponíveis para o seu celular.
           </div>`;
         return;
       }
@@ -732,7 +725,6 @@
             <div class="card-body">
               <span class="card-model-tag">${capa.modelo}</span>
               <div class="card-title">${capa.nome}</div>
-              <div class="stock-pill">● ${capa.estoque} un. disponíveis</div>
               <div class="card-bottom">
                 <span class="price">${precoFmt}</span>
                 <button class="btn-add" onclick="adicionarAoCarrinho('${capa.id}')">+ Adicionar</button>
@@ -751,7 +743,7 @@
       const qtdNoCarrinho = existente ? existente.qtd : 0;
 
       if (qtdNoCarrinho >= produto.estoque) {
-        alert(`Temos apenas ${produto.estoque} unidade(s) desta capa em estoque.`);
+        alert(`Quantidade máxima disponível para este modelo atingida.`);
         return;
       }
 
@@ -772,7 +764,7 @@
       const novaQtd = carrinho[index].qtd + delta;
 
       if (produto && novaQtd > produto.estoque) {
-        alert(`Estoque máximo atingido (${produto.estoque} un.).`);
+        alert(`Quantidade máxima disponível para este modelo atingida.`);
         return;
       }
 
@@ -856,7 +848,7 @@
 
       const btn = document.getElementById("btnFinalizarWhats");
       btn.disabled = true;
-      btn.innerText = "Reservando estoque...";
+      btn.innerText = "Confirmando pedido...";
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
@@ -881,7 +873,7 @@
 
           const mensagem = encodeURIComponent(
             `Olá, *FacePhone Acessórios*! 📱💙\n` +
-            `Sou *${nomeCliente}* e reservei pelo catálogo:\n\n` +
+            `Sou *${nomeCliente}* e montei meu pedido no catálogo:\n\n` +
             `${linhas}\n\n` +
             `*Total:* ${totalValor}\n\n` +
             `Como faço o pagamento?`
@@ -894,7 +886,7 @@
 
           window.open(`https://wa.me/${WHATSAPP_LOJA}?text=${mensagem}`, "_blank");
         } else {
-          alert(json.mensagem || "Não foi possível reservar os itens. Atualizando estoque...");
+          alert(json.mensagem || "Não foi possível concluir o pedido. Atualizando catálogo...");
           await carregarPlanilha();
         }
       } catch (err) {
